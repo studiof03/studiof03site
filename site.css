@@ -286,13 +286,15 @@ body.js-ready .reveal.in{opacity:1;transform:none}
 .sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
 /* =====================================================================
-   TÍTULOS ANIMADOS — palavras/letras sobem de uma máscara ao entrar na tela
+   TÍTULOS ANIMADOS — efeito "decodificar": letras aleatórias até formar a frase
    ===================================================================== */
-.split__w{display:inline-block;overflow:hidden;vertical-align:top;padding:.08em 0 .1em;margin:-.08em 0 -.1em}
-.split__c{display:inline-block;transform:translateY(108%);transition:transform .95s cubic-bezier(.19,1,.22,1)}
-.split--char .split__c{opacity:0;transition:transform .9s cubic-bezier(.19,1,.22,1),opacity .6s ease}
-.split.in .split__c{transform:none;opacity:1}
-@media (prefers-reduced-motion: reduce){.split__c{transform:none!important;opacity:1!important;transition:none!important}}
+.split__w{display:inline-block;white-space:nowrap}
+.sc{display:inline-block;position:relative}
+.sc--wait,.sc--run{color:transparent!important;-webkit-text-fill-color:transparent}
+.sc--run::after{content:attr(data-r);position:absolute;left:50%;top:0;transform:translateX(-50%);color:var(--f03-violeta);-webkit-text-fill-color:var(--f03-violeta)}
+.hero .sc--run::after,.tour .sc--run::after,.cta .sc--run::after{color:#B9A9F0;-webkit-text-fill-color:#B9A9F0}
+.sc--run:nth-child(3n)::after{color:var(--f03-magenta);-webkit-text-fill-color:var(--f03-magenta)}
+.hero .sc--run:nth-child(3n)::after,.tour .sc--run:nth-child(3n)::after,.cta .sc--run:nth-child(3n)::after{color:#F06A92;-webkit-text-fill-color:#F06A92}
 
 /* =====================================================================
    CURSOR DA MARCA — círculo fino + ponto central (só com mouse)

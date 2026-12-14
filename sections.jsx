@@ -10,7 +10,7 @@ function Hero({ onNav }) {
       <DotField className="hero__dots" cols={26} center="left" min={0.05} max={0.42} opacity={0.95} reactive />
       <div className="hero__veil" />
       <div className="wrap hero__inner">
-        <h1><Split text={h.title} by="char" delay={150} step={22} /></h1>
+        <h1><Split text={h.title} by="char" delay={200} /></h1>
         <p className="hero__sub">{h.sub}</p>
         <div className="hero__cta">
           <Button variant="brand" size="lg" icon="arrow-right" onClick={() => onNav('work')}>{h.ctaWork}</Button>

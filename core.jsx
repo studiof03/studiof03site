@@ -273,36 +273,62 @@ function Footer() {
 
 }
 
-/* ---------- títulos animados ----------
-   Quebra o texto em palavras (ou letras) que sobem de uma máscara quando o
-   título entra na tela. Leitores de tela recebem o texto inteiro. */
-function Split({ text, by = 'word', delay = 0, step }) {
+/* ---------- títulos animados (efeito "decodificar") ----------
+   Ao entrar na tela, cada letra passa por caracteres aleatórios (na cor da
+   marca) até assentar na letra certa, da esquerda para a direita.
+   A letra verdadeira fica sempre no lugar (transparente) para a linha não
+   "pular" enquanto os caracteres trocam. Leitores de tela recebem o texto inteiro. */
+const SCRAMBLE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*+=/<>';
+function Split({ text, delay = 0, step, by }) {
   const ref = useRef(null);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    el.classList.remove('in');
+    const chars = [...el.querySelectorAll('.sc')];
+    const finish = () => chars.forEach((c) => {c.classList.remove('sc--wait', 'sc--run');c.removeAttribute('data-r');});
     const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce || !('IntersectionObserver' in window)) {el.classList.add('in');return;}
-    const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) {el.classList.add('in');io.disconnect();}
-    }, { threshold: 0.25 });
+    if (reduce || !('IntersectionObserver' in window)) {finish();return;}
+    chars.forEach((c) => {c.classList.add('sc--wait');c.classList.remove('sc--run');});
+    const st = step != null ? step : by === 'char' ? 38 : 30; // ms entre o assentamento de uma letra e a próxima
+    const plan = chars.map((c, i) => ({
+      start: delay + i * 12,                                  // quando começa a embaralhar
+      end: delay + 260 + i * st + Math.random() * 220,        // quando assenta na letra certa
+      next: 0,
+    }));
+    let raf = 0, t0 = 0, done = false;
+    const rnd = () => SCRAMBLE_CHARS[Math.random() * SCRAMBLE_CHARS.length | 0];
+    const frame = (now) => {
+      if (!t0) t0 = now;
+      const t = now - t0;
+      let left = 0;
+      for (let i = 0; i < chars.length; i++) {
+        const c = chars[i], p = plan[i];
+        if (t >= p.end) {
+          if (c.classList.contains('sc--run') || c.classList.contains('sc--wait')) {c.classList.remove('sc--run', 'sc--wait');c.removeAttribute('data-r');}
+          continue;
+        }
+        left++;
+        if (t >= p.start) {
+          if (c.classList.contains('sc--wait')) {c.classList.remove('sc--wait');c.classList.add('sc--run');}
+          if (t >= p.next) {c.setAttribute('data-r', rnd());p.next = t + 45 + Math.random() * 40;}
+        }
+      }
+      if (left) raf = requestAnimationFrame(frame);else done = true;
+    };
+    const go = () => {if (!raf && !done) raf = requestAnimationFrame(frame);};
+    const io = new IntersectionObserver(([e]) => {if (e.isIntersecting) {go();io.disconnect();}}, { threshold: 0.3 });
     io.observe(el);
-    const safety = setTimeout(() => el.classList.add('in'), 3500);
-    return () => {io.disconnect();clearTimeout(safety);};
+    const safety = setTimeout(() => {if (!raf) {finish();io.disconnect();}}, 4000);
+    return () => {cancelAnimationFrame(raf);io.disconnect();clearTimeout(safety);finish();};
   }, [text]);
-  const st = step != null ? step : by === 'char' ? 26 : 75;
-  let i = 0;
   const words = String(text).split(' ');
   return (
-    <span ref={ref} className={`split split--${by}`}>
+    <span ref={ref} className="split">
       <span className="sr-only">{text}</span>
       {words.map((w, wi) =>
       <React.Fragment key={wi}>
           <span className="split__w" aria-hidden="true">
-            {by === 'char' ?
-          [...w].map((c, ci) => <span key={ci} className="split__c" style={{ transitionDelay: delay + i++ * st + 'ms' }}>{c}</span>) :
-          <span className="split__c" style={{ transitionDelay: delay + i++ * st + 'ms' }}>{w}</span>}
+            {[...w].map((c, ci) => <span key={ci} className="sc">{c}</span>)}
           </span>
           {wi < words.length - 1 ? ' ' : null}
         </React.Fragment>
