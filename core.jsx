@@ -22,9 +22,10 @@ function Icon({ name, size = 20, stroke = 2, color, style, className }) {
 }
 
 /* ---------- brand dot-field ---------- */
-/* Event-driven reactive renderer: dots push away from the pointer and swell,
-   redrawn synchronously on pointermove (no requestAnimationFrame dependency,
-   so it works even where rAF is throttled). */
+/* Pontos reativos: afastam-se do mouse e crescem. Cada ponto persegue a
+   posição/tamanho-alvo com suavização a cada quadro (requestAnimationFrame),
+   então o movimento é contínuo em vez de "pular" a cada evento do mouse.
+   O laço de animação para sozinho quando tudo assenta. */
 function reactiveDots(el, o) {
   const ctx = el.getContext('2d');
   const lerp = (a, b, t) => {
@@ -34,8 +35,12 @@ function reactiveDots(el, o) {
   };
   const fillFor = (fy) => fy < 0.5 ? lerp('#432985', '#4C4196', fy * 2) : lerp('#4C4196', '#B0234D', (fy - 0.5) * 2);
   const alpha = o.opacity != null ? +o.opacity : 1;
-  let w = 0,h = 0,dots = [],cell = 0,influence = 160,push = 26;
-  const mouse = { x: -1e5, y: -1e5, active: false };
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const EASE = reduce ? 1 : 0.14;      // quanto cada ponto anda em direção ao alvo por quadro
+  const FOLLOW = reduce ? 1 : 0.35;    // suavização da posição do mouse
+  let w = 0,h = 0,rows = [],cell = 0,influence = 160,push = 26;
+  const mouse = { x: -1e5, y: -1e5, tx: -1e5, ty: -1e5, active: false, k: 0, tk: 0 };
+  let raf = 0;
 
   function build() {
     w = el.clientWidth;h = el.clientHeight;
@@ -45,61 +50,82 @@ function reactiveDots(el, o) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const cols = +o.cols || 14;
     cell = w / cols;
-    const rows = Math.ceil(h / cell);
+    const nr = Math.ceil(h / cell);
     const cx = o.center === 'right' ? cols : o.center === 'mid' ? cols / 2 : 0;
-    const cy = rows / 2;
-    const maxD = Math.hypot(Math.max(cx, cols - cx), rows);
+    const cy = nr / 2;
+    const maxD = Math.hypot(Math.max(cx, cols - cx), nr);
     const minR = o.min != null ? +o.min : 0.08,maxR = o.max != null ? +o.max : 0.46;
-    dots = [];
-    for (let r = 0; r < rows; r++) {
+    rows = [];
+    for (let r = 0; r < nr; r++) {
+      const fill = fillFor(r / (nr - 1 || 1));
+      const dots = [];
       for (let c = 0; c < cols; c++) {
         const d = Math.hypot(c - cx, r - cy) / maxD;
         const wave = 0.5 + 0.5 * Math.sin(d * Math.PI * 3.2 - 0.6);
         const rad = (minR + (maxR - minR) * wave) * cell;
-        const fy = r / (rows - 1 || 1);
-        dots.push({ bx: c * cell + cell / 2, by: r * cell + cell / 2, br: rad, fill: fillFor(fy) });
+        dots.push({ bx: c * cell + cell / 2, by: r * cell + cell / 2, br: rad, ox: 0, oy: 0, rx: 0 });
       }
+      rows.push({ fill, dots });
     }
     influence = Math.max(150, cell * 2.8);
     push = cell * 1.05;
     return true;
   }
-  function draw() {
-    if (!w || !h) return;
+
+  // calcula o alvo de cada ponto, aproxima suavemente e desenha; devolve se ainda há movimento
+  function step() {
+    if (!w || !h) return false;
+    mouse.x += (mouse.tx - mouse.x) * FOLLOW;
+    mouse.y += (mouse.ty - mouse.y) * FOLLOW;
+    mouse.k += (mouse.tk - mouse.k) * EASE;  // intensidade: entra/sai suave quando o mouse chega/sai
+    let moving = Math.abs(mouse.tx - mouse.x) + Math.abs(mouse.ty - mouse.y) > 0.3 || Math.abs(mouse.tk - mouse.k) > 0.002;
     ctx.clearRect(0, 0, w, h);
     ctx.globalAlpha = alpha;
-    for (const dt of dots) {
-      let ox = 0,oy = 0,rx = 0;
-      if (mouse.active) {
-        const dx = dt.bx - mouse.x,dy = dt.by - mouse.y,dist = Math.hypot(dx, dy);
-        if (dist < influence) {
-          const f = 1 - dist / influence,ff = f * f,inv = dist > 0.01 ? 1 / dist : 0;
-          ox = dx * inv * push * ff;oy = dy * inv * push * ff;rx = dt.br * 0.9 * ff;
-        }
-      }
-      ctx.fillStyle = dt.fill;
+    for (const row of rows) {
+      ctx.fillStyle = row.fill;
       ctx.beginPath();
-      ctx.arc(dt.bx + ox, dt.by + oy, Math.max(0.5, dt.br + rx), 0, Math.PI * 2);
+      for (const dt of row.dots) {
+        let gx = 0,gy = 0,gr = 0;
+        if (mouse.k > 0.001) {
+          const dx = dt.bx - mouse.x,dy = dt.by - mouse.y,dist = Math.hypot(dx, dy);
+          if (dist < influence) {
+            const f = 1 - dist / influence,ff = f * f * mouse.k,inv = dist > 0.01 ? 1 / dist : 0;
+            gx = dx * inv * push * ff;gy = dy * inv * push * ff;gr = dt.br * 0.9 * ff;
+          }
+        }
+        dt.ox += (gx - dt.ox) * EASE;dt.oy += (gy - dt.oy) * EASE;dt.rx += (gr - dt.rx) * EASE;
+        if (!moving && Math.abs(gx - dt.ox) + Math.abs(gy - dt.oy) + Math.abs(gr - dt.rx) > 0.05) moving = true;
+        const x = dt.bx + dt.ox,y = dt.by + dt.oy,r = Math.max(0.5, dt.br + dt.rx);
+        ctx.moveTo(x + r, y);
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+      }
       ctx.fill();
     }
+    return moving;
   }
+  const loop = () => {raf = step() ? requestAnimationFrame(loop) : 0;};
+  const kick = () => {if (!raf) raf = requestAnimationFrame(loop);};
+
   const host = el.parentElement || el;
   const onMove = (e) => {
     const rect = el.getBoundingClientRect();
     const sx = rect.width ? el.clientWidth / rect.width : 1;
     const sy = rect.height ? el.clientHeight / rect.height : 1;
-    mouse.x = (e.clientX - rect.left) * sx;mouse.y = (e.clientY - rect.top) * sy;mouse.active = true;
-    draw();
+    mouse.tx = (e.clientX - rect.left) * sx;mouse.ty = (e.clientY - rect.top) * sy;
+    if (!mouse.active) {mouse.x = mouse.tx;mouse.y = mouse.ty;mouse.active = true;}
+    mouse.tk = 1;
+    kick();
   };
-  const onLeave = () => {mouse.active = false;draw();};
-  const tryBuild = () => {if (build()) draw();};
+  const onLeave = () => {mouse.tk = 0;mouse.active = false;kick();};
+  const tryBuild = () => {if (build()) {step();kick();}};
   tryBuild();
   const t1 = setTimeout(tryBuild, 80),t2 = setTimeout(tryBuild, 360);
   let rt;const onResize = () => {clearTimeout(rt);rt = setTimeout(tryBuild, 120);};
   window.addEventListener('resize', onResize);
-  host.addEventListener('pointermove', onMove);
+  host.addEventListener('pointermove', onMove, { passive: true });
   host.addEventListener('pointerleave', onLeave);
   return () => {
+    cancelAnimationFrame(raf);
     clearTimeout(t1);clearTimeout(t2);clearTimeout(rt);
     window.removeEventListener('resize', onResize);
     host.removeEventListener('pointermove', onMove);
@@ -278,6 +304,8 @@ function Footer() {
    marca) até assentar na letra certa, da esquerda para a direita.
    A letra verdadeira fica sempre no lugar (transparente) para a linha não
    "pular" enquanto os caracteres trocam. Leitores de tela recebem o texto inteiro. */
+// já nasce escondido (sem piscar o texto antes da animação), exceto para quem desativou animações
+const SPLIT_ANIM = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) && 'IntersectionObserver' in window;
 const SCRAMBLE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*+=/<>';
 function Split({ text, delay = 0, step, by }) {
   const ref = useRef(null);
@@ -328,7 +356,7 @@ function Split({ text, delay = 0, step, by }) {
       {words.map((w, wi) =>
       <React.Fragment key={wi}>
           <span className="split__w" aria-hidden="true">
-            {[...w].map((c, ci) => <span key={ci} className="sc">{c}</span>)}
+            {[...w].map((c, ci) => <span key={ci} className={SPLIT_ANIM ? "sc sc--wait" : "sc"}>{c}</span>)}
           </span>
           {wi < words.length - 1 ? ' ' : null}
         </React.Fragment>

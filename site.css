@@ -290,11 +290,8 @@ body.js-ready .reveal.in{opacity:1;transform:none}
    ===================================================================== */
 .split__w{display:inline-block;white-space:nowrap}
 .sc{display:inline-block;position:relative}
-.sc--wait,.sc--run{color:transparent!important;-webkit-text-fill-color:transparent}
-.sc--run::after{content:attr(data-r);position:absolute;left:50%;top:0;transform:translateX(-50%);color:var(--f03-violeta);-webkit-text-fill-color:var(--f03-violeta)}
-.hero .sc--run::after,.tour .sc--run::after,.cta .sc--run::after{color:#B9A9F0;-webkit-text-fill-color:#B9A9F0}
-.sc--run:nth-child(3n)::after{color:var(--f03-magenta);-webkit-text-fill-color:var(--f03-magenta)}
-.hero .sc--run:nth-child(3n)::after,.tour .sc--run:nth-child(3n)::after,.cta .sc--run:nth-child(3n)::after{color:#F06A92;-webkit-text-fill-color:#F06A92}
+.sc--wait,.sc--run{-webkit-text-fill-color:transparent}
+.sc--run::after{content:attr(data-r);position:absolute;left:50%;top:0;transform:translateX(-50%);-webkit-text-fill-color:currentColor}
 
 /* =====================================================================
    CURSOR DA MARCA — círculo fino + ponto central (só com mouse)
