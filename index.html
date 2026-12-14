@@ -53,9 +53,9 @@
 }
 </script>
 
-<link rel="stylesheet" href="colors_and_type.css?v=202612141752">
-<link rel="stylesheet" href="components.css?v=202612141752">
-<link rel="stylesheet" href="site.css?v=202612141752">
+<link rel="stylesheet" href="colors_and_type.css?v=202612141807">
+<link rel="stylesheet" href="components.css?v=202612141807">
+<link rel="stylesheet" href="site.css?v=202612141807">
 </head>
 <body>
 <div id="root"></div>
@@ -67,6 +67,19 @@
      mostra "Recebido!" mas NÃO envia nada.
      Ex.: apiUrl: "https://api.studiof03.com/api/contact"
      ============================================================ -->
+<!-- Google Analytics 4 com Modo de Consentimento (LGPD):
+     até o visitante aceitar no aviso de cookies, o Google não grava cookies
+     e recebe só sinais anônimos. A escolha fica salva em localStorage (f03_consent). -->
+<script>
+  window.F03_GA_ID = "G-JL3B07PFZL";
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', wait_for_update: 500 });
+  try { if (localStorage.getItem('f03_consent') === 'granted') gtag('consent', 'update', { analytics_storage: 'granted' }); } catch (e) {}
+  gtag('js', new Date());
+  gtag('config', window.F03_GA_ID);
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-JL3B07PFZL"></script>
 <script>
   // Página atual: home | projetos | tour | servicos | studio | contato
   window.F03_PAGE = "home";
@@ -85,12 +98,12 @@
 <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.js"></script>
-<script src="assets/f03-dots.js?v=202612141752"></script>
-<script src="image-slot.js?v=202612141752"></script>
+<script src="assets/f03-dots.js?v=202612141807"></script>
+<script src="image-slot.js?v=202612141807"></script>
 
-<script type="text/babel" src="core.jsx?v=202612141752"></script>
-<script type="text/babel" src="content.jsx?v=202612141752"></script>
-<script type="text/babel" src="sections.jsx?v=202612141752"></script>
-<script type="text/babel" src="app.jsx?v=202612141752"></script>
+<script type="text/babel" src="core.jsx?v=202612141807"></script>
+<script type="text/babel" src="content.jsx?v=202612141807"></script>
+<script type="text/babel" src="sections.jsx?v=202612141807"></script>
+<script type="text/babel" src="app.jsx?v=202612141807"></script>
 </body>
 </html>

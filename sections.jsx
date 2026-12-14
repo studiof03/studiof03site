@@ -145,7 +145,7 @@ function Work() {
           </div>
         </div>
         <div className="feed">
-          {shown.map((it, i) => <FeedItem key={it.src} item={it} idx={i} onOpen={setLb} />)}
+          {shown.map((it, i) => <FeedItem key={it.src} item={it} idx={i} onOpen={(n) => {setLb(n);track('view_project', { project: shown[n].name, category: shown[n].cat });}} />)}
         </div>
       </div>
       {lb >= 0 && <Lightbox items={shown} index={lb} onClose={() => setLb(-1)} onNav={navLb} />}
@@ -220,7 +220,7 @@ function Pano() {
 
   // lazily mount an iframe the first time its scene is shown, then keep it
   // mounted (display toggle) so switching back doesn't reload the tour.
-  const show = (i) => {setScene(i);setLoaded((l) => l[i] ? l : { ...l, [i]: true });if (PAGE === 'tour') setParam('tour', i ? slug(tr.scenes[i]) : '');};
+  const show = (i) => {setScene(i);setLoaded((l) => l[i] ? l : { ...l, [i]: true });if (PAGE === 'tour') setParam('tour', i ? slug(tr.scenes[i]) : '');track('tour_view', { tour: slug(tr.scenes[i]) });};
 
   return (
     <div>
@@ -351,6 +351,7 @@ function Contact() {
         body: JSON.stringify(payload),
       });
       if (!r.ok) throw new Error('request_failed');
+      track('generate_lead', { service: payload.service, from_page: PAGE });
       setSent(true);
     } catch (_) {
       setErr(true);

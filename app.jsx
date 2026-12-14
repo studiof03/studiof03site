@@ -26,6 +26,20 @@ function App() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  // Cliques em e-mail e Instagram viram evento no Analytics.
+  useEffect2(() => {
+    const onClick = (e) => {
+      const a = e.target.closest && e.target.closest('a[href]');
+      if (!a) return;
+      const h = a.getAttribute('href');
+      if (h.startsWith('mailto:')) track('contact_click', { method: 'email', from_page: PAGE });
+      else if (h.includes('instagram.com')) track('contact_click', { method: 'instagram', from_page: PAGE });
+      else if (h.includes('wa.me') || h.includes('whatsapp')) track('contact_click', { method: 'whatsapp', from_page: PAGE });
+    };
+    document.addEventListener('click', onClick);
+    return () => document.removeEventListener('click', onClick);
+  }, []);
+
   // Links com âncora (ex.: /servicos/#process) — rola até a seção depois de montar.
   useEffect2(() => {
     const id = window.location.hash.slice(1);
@@ -74,6 +88,7 @@ function App() {
       <main>{body}</main>
       <Footer />
       <Cursor />
+      <CookieBanner />
     </LangCtx.Provider>
   );
 }

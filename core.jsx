@@ -196,6 +196,7 @@ const PAGE_OF = { work: 'projetos', tour: 'tour', services: 'servicos', about: '
 
 /* Rola até a seção se ela existir nesta página; senão, abre a página dela. */
 function goTo(id) {
+  if (id === 'contact') track('quote_click', { from_page: PAGE });
   if (id === 'top' && PAGE === 'home') return window.scrollTo({ top: 0, behavior: 'smooth' });
   const el = id !== 'top' && document.getElementById(id);
   if (el) return window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 70, behavior: 'smooth' });
@@ -212,6 +213,43 @@ function setParam(k, v) {
   } catch (e) {}
 }
 const slug = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+/* ---------- Google Analytics: eventos ----------
+   Envia um evento ao GA4 (se o gtag estiver carregado). Eventos usados:
+   generate_lead (formulário enviado), quote_click (botões de orçamento),
+   contact_click (e-mail / Instagram), view_project (imagem do portfólio aberta),
+   tour_view (tour 360° escolhido). */
+function track(name, params) {
+  try {if (typeof window.gtag === 'function') window.gtag('event', name, params || {});} catch (e) {}
+}
+
+/* ---------- aviso de cookies ---------- */
+const COOKIE_TXT = {
+  pt: { msg: 'Usamos cookies do Google Analytics para entender como o site é usado e melhorá-lo.', ok: 'Aceitar', no: 'Recusar' },
+  en: { msg: 'We use Google Analytics cookies to understand how the site is used and improve it.', ok: 'Accept', no: 'Decline' },
+};
+function CookieBanner() {
+  const { lang } = useLang();
+  const [show, setShow] = useState(() => {
+    try {return !localStorage.getItem('f03_consent');} catch (e) {return false;}
+  });
+  if (!show) return null;
+  const tx = COOKIE_TXT[lang] || COOKIE_TXT.pt;
+  const choose = (granted) => {
+    try {localStorage.setItem('f03_consent', granted ? 'granted' : 'denied');} catch (e) {}
+    if (granted && typeof window.gtag === 'function') window.gtag('consent', 'update', { analytics_storage: 'granted' });
+    setShow(false);
+  };
+  return (
+    <div className="cookies" role="dialog" aria-live="polite" aria-label="Cookies">
+      <p>{tx.msg}</p>
+      <div className="cookies__btns">
+        <button className="cookies__no" onClick={() => choose(false)}>{tx.no}</button>
+        <button className="cookies__ok" onClick={() => choose(true)}>{tx.ok}</button>
+      </div>
+    </div>);
+
+}
 
 /* ---------- nav ---------- */
 function NavLink({ id, className, children, onClick }) {
@@ -477,4 +515,4 @@ function useReveal(dep) {
   }, [dep]);
 }
 
-Object.assign(window, { LangCtx, useLang, Icon, DotField, Slot, Button, LangToggle, Nav, Footer, useReveal, ASSET, PAGE, PAGE_URL, goTo, getParam, setParam, slug, Split, Cursor, CountUp });
+Object.assign(window, { LangCtx, useLang, Icon, DotField, Slot, Button, LangToggle, Nav, Footer, useReveal, ASSET, PAGE, PAGE_URL, goTo, getParam, setParam, slug, Split, Cursor, CountUp, track, CookieBanner });
