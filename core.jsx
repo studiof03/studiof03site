@@ -35,9 +35,9 @@ function reactiveDots(el, o) {
   };
   const fillFor = (fy) => fy < 0.5 ? lerp('#432985', '#4C4196', fy * 2) : lerp('#4C4196', '#B0234D', (fy - 0.5) * 2);
   const alpha = o.opacity != null ? +o.opacity : 1;
-  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const EASE = reduce ? 1 : 0.14;      // quanto cada ponto anda em direção ao alvo por quadro
-  const FOLLOW = reduce ? 1 : 0.35;    // suavização da posição do mouse
+  // Decisão: os efeitos rodam mesmo com "reduzir movimento" ligado no sistema.
+  const EASE = 0.14;      // quanto cada ponto anda em direção ao alvo por quadro
+  const FOLLOW = 0.35;    // suavização da posição do mouse
   let w = 0,h = 0,rows = [],cell = 0,influence = 160,push = 26;
   const mouse = { x: -1e5, y: -1e5, tx: -1e5, ty: -1e5, active: false, k: 0, tk: 0 };
   let raf = 0;
@@ -304,8 +304,9 @@ function Footer() {
    marca) até assentar na letra certa, da esquerda para a direita.
    A letra verdadeira fica sempre no lugar (transparente) para a linha não
    "pular" enquanto os caracteres trocam. Leitores de tela recebem o texto inteiro. */
-// já nasce escondido (sem piscar o texto antes da animação), exceto para quem desativou animações
-const SPLIT_ANIM = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) && 'IntersectionObserver' in window;
+// já nasce escondido (sem piscar o texto antes da animação). Decisão: anima mesmo com
+// "reduzir movimento" ligado no sistema (o efeito só troca caracteres, não desloca nada).
+const SPLIT_ANIM = 'IntersectionObserver' in window;
 const SCRAMBLE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*+=/<>';
 function Split({ text, delay = 0, step, by }) {
   const ref = useRef(null);
@@ -314,8 +315,7 @@ function Split({ text, delay = 0, step, by }) {
     if (!el) return;
     const chars = [...el.querySelectorAll('.sc')];
     const finish = () => chars.forEach((c) => {c.classList.remove('sc--wait', 'sc--run');c.removeAttribute('data-r');});
-    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce || !('IntersectionObserver' in window)) {finish();return;}
+    if (!SPLIT_ANIM) {finish();return;}
     chars.forEach((c) => {c.classList.add('sc--wait');c.classList.remove('sc--run');});
     const st = step != null ? step : by === 'char' ? 38 : 30; // ms entre o assentamento de uma letra e a próxima
     const plan = chars.map((c, i) => ({
@@ -346,8 +346,7 @@ function Split({ text, delay = 0, step, by }) {
     const go = () => {if (!raf && !done) raf = requestAnimationFrame(frame);};
     const io = new IntersectionObserver(([e]) => {if (e.isIntersecting) {go();io.disconnect();}}, { threshold: 0.3 });
     io.observe(el);
-    const safety = setTimeout(() => {if (!raf) {finish();io.disconnect();}}, 4000);
-    return () => {cancelAnimationFrame(raf);io.disconnect();clearTimeout(safety);finish();};
+    return () => {cancelAnimationFrame(raf);io.disconnect();finish();};
   }, [text]);
   const words = String(text).split(' ');
   return (
@@ -378,8 +377,7 @@ function Cursor() {
     const root = document.documentElement;
     const dot = dotRef.current, ring = ringRef.current;
     root.classList.add('has-cursor');
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const k = reduce ? 1 : 0.2;
+    const k = 0.2;
     let x = -100, y = -100, rx = -100, ry = -100, raf = 0, state = '';
     const tick = () => {
       rx += (x - rx) * k;ry += (y - ry) * k;
