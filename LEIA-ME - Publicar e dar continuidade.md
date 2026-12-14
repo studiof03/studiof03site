@@ -89,3 +89,17 @@ de aceite e as **fases opcionais** (CMS de portfólio, analytics, otimização d
 | `backend/README.md` | Passo a passo de deploy do back-end |
 | `Backend — Handoff Claude Code.md` | Especificação completa (todas as fases) |
 | `LEIA-ME — Publicar e dar continuidade.md` | Este arquivo |
+
+---
+
+## Páginas e publicação (dez/2026)
+
+O site tem páginas próprias: `/projetos/`, `/tour-360/`, `/servicos/`, `/studio/` e `/contato/`.
+Os `index.html` dessas pastas são **gerados** a partir do `index.html` da raiz. Antes de cada publicação, rode:
+
+```
+node scripts/gerar-paginas.mjs
+```
+
+O script recria as subpáginas e o `sitemap.xml` e carimba uma versão nova (`?v=`) nos arquivos `.css` e `.jsx`,
+para os visitantes não ficarem com arquivos antigos guardados no navegador (o GitHub Pages guarda por 10 minutos).

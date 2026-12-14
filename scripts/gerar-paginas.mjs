@@ -2,7 +2,7 @@
 // a partir do index.html da raiz. Todas usam os mesmos arquivos .jsx e .css;
 // muda só o título, a descrição, a imagem de compartilhamento e window.F03_PAGE.
 //
-// Sempre que alterar o <head> do index.html da raiz, rode de novo:
+// Rode a cada publicação (atualiza também a versão dos arquivos no index.html da raiz):
 //   node scripts/gerar-paginas.mjs
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -44,7 +44,14 @@ const PAGES = [
   },
 ];
 
-const template = readFileSync(join(root, 'index.html'), 'utf8');
+// Versão dos arquivos: o GitHub Pages deixa o navegador guardar css/js por 10 min.
+// Um ?v= novo a cada publicação força o visitante a baixar a versão nova junto com a página.
+const VERSION = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 12);
+const ASSET_RE = /((?:href|src)=")((?:colors_and_type|components|site)\.css|assets\/f03-dots\.js|image-slot\.js|(?:core|content|sections|app)\.jsx)(?:\?v=[0-9]+)?(")/g;
+const versioned = readFileSync(join(root, 'index.html'), 'utf8').replace(ASSET_RE, `$1$2?v=${VERSION}$3`);
+writeFileSync(join(root, 'index.html'), versioned);
+console.log('ok  / (versão ' + VERSION + ')');
+const template = versioned;
 
 // troca o conteúdo de uma tag/atributo e falha se não encontrar (evita gerar página errada)
 function swap(html, re, value) {
