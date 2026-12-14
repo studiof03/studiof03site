@@ -364,6 +364,42 @@ function Split({ text, delay = 0, step, by }) {
 
 }
 
+/* ---------- números que contam ----------
+   "+500" conta de 0 até 500 quando aparece na tela, desacelerando no fim.
+   O valor final fica reservado (invisível) para o layout não mexer enquanto conta. */
+function CountUp({ value, delay = 0, duration = 1700 }) {
+  const ref = useRef(null);
+  const m = String(value).match(/^(\D*)(\d+)(.*)$/);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !m) return;
+    const out = el.querySelector('.count__live');
+    const target = +m[2];
+    out.textContent = m[1] + '0' + m[3];
+    let raf = 0, t0 = 0, timer = 0;
+    const ease = (x) => x === 1 ? 1 : 1 - Math.pow(2, -10 * x);
+    const frame = (now) => {
+      if (!t0) t0 = now;
+      const x = Math.min(1, (now - t0) / duration);
+      out.textContent = m[1] + Math.round(target * ease(x)) + m[3];
+      if (x < 1) raf = requestAnimationFrame(frame);
+    };
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) {io.disconnect();timer = setTimeout(() => {raf = requestAnimationFrame(frame);}, delay);}
+    }, { threshold: 0.4 });
+    io.observe(el);
+    return () => {io.disconnect();clearTimeout(timer);cancelAnimationFrame(raf);out.textContent = value;};
+  }, [value]);
+  if (!m) return value;
+  return (
+    <span ref={ref} className="count">
+      <span className="count__ghost" aria-hidden="true">{value}</span>
+      <span className="count__live" aria-hidden="true">{m[1] + 0 + m[3]}</span>
+      <span className="sr-only">{value}</span>
+    </span>);
+
+}
+
 /* ---------- cursor da marca ----------
    Ponto central (segue o mouse exatamente) + círculo fino (segue com atraso).
    Só em computador com mouse; no celular/tablet o sistema continua normal.
@@ -441,4 +477,4 @@ function useReveal(dep) {
   }, [dep]);
 }
 
-Object.assign(window, { LangCtx, useLang, Icon, DotField, Slot, Button, LangToggle, Nav, Footer, useReveal, ASSET, PAGE, PAGE_URL, goTo, getParam, setParam, slug, Split, Cursor });
+Object.assign(window, { LangCtx, useLang, Icon, DotField, Slot, Button, LangToggle, Nav, Footer, useReveal, ASSET, PAGE, PAGE_URL, goTo, getParam, setParam, slug, Split, Cursor, CountUp });

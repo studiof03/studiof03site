@@ -19,9 +19,9 @@ function Hero({ onNav }) {
       </div>
       <div className="hero__meta">
         <div className="wrap">
-          {h.meta.map(([n, l]) =>
+          {h.meta.map(([n, l], i) =>
           <div className="hero__metaItem" key={l}>
-              <div className="hero__metaNum">{n}</div>
+              <div className="hero__metaNum"><CountUp value={n} delay={700 + i * 180} /></div>
               <div className="hero__metaLbl">{l}</div>
             </div>
           )}

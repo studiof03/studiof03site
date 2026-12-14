@@ -318,3 +318,8 @@ html.cur-down .cur-ring__c{transform:translate(-50%,-50%) scale(.82)}
 /* menu do celular aberto: a barra fica escura para o logo e o "X" brancos aparecerem */
 .nav--open,.nav--solid.nav--open{background:var(--f03-ink);border-bottom-color:var(--f03-ink-3);backdrop-filter:none}
 .nav--open .lang button:not(.on){color:#fff}
+
+/* números do hero contando (+4, +500, +1000) */
+.count{position:relative;display:inline-block;font-variant-numeric:tabular-nums}
+.count__ghost{visibility:hidden}
+.count__live{position:absolute;left:0;top:0;white-space:nowrap}
