@@ -73,7 +73,7 @@ const PROJECT_I18N = {
 
 const DICT = {
   pt: {
-    nav: { work: 'Trabalhos', services: 'Serviços', process: 'Processo', studio: 'Studio', contact: 'Contato', quote: 'Orçamento' },
+    nav: { work: 'Trabalhos', tour: 'Tour 360°', services: 'Serviços', process: 'Processo', studio: 'Studio', contact: 'Contato', quote: 'Orçamento' },
     hero: {
       eyebrow: 'Archviz · Mercado imobiliário',
       title: 'Damos forma ao futuro dos seus empreendimentos',
@@ -95,7 +95,7 @@ const DICT = {
       eyebrow: 'Trabalhos', title: 'Lançamentos que ganharam imagem',
       cats: [['all', 'Todos'], ['facade', 'Fachadas'], ['interior', 'Interiores'], ['commons', 'Áreas comuns'], ['plan', 'Plantas']],
       tags: { facade: 'Fachada', interior: 'Interior', commons: 'Área comum', plan: 'Planta' },
-      open: 'Ampliar', counter: 'de',
+      open: 'Ampliar', counter: 'de', view: 'Ver',
     },
     process: {
       eyebrow: 'Como trabalhamos', title: 'Um processo claro, do ponto de partida à entrega',
@@ -130,7 +130,7 @@ const DICT = {
   },
 
   en: {
-    nav: { work: 'Work', services: 'Services', process: 'Process', studio: 'Studio', contact: 'Contact', quote: 'Get a quote' },
+    nav: { work: 'Work', tour: '360° Tour', services: 'Services', process: 'Process', studio: 'Studio', contact: 'Contact', quote: 'Get a quote' },
     hero: {
       eyebrow: 'Archviz · Real estate',
       title: 'We give form to the future of your developments',
@@ -152,7 +152,7 @@ const DICT = {
       eyebrow: 'Work', title: 'Launches that found their image',
       cats: [['all', 'All'], ['facade', 'Façades'], ['interior', 'Interiors'], ['commons', 'Amenities'], ['plan', 'Floor plans']],
       tags: { facade: 'Façade', interior: 'Interior', commons: 'Amenity', plan: 'Floor plan' },
-      open: 'Expand', counter: 'of',
+      open: 'Expand', counter: 'of', view: 'View',
     },
     process: {
       eyebrow: 'How we work', title: 'A clear process, from starting point to delivery',

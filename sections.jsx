@@ -10,7 +10,7 @@ function Hero({ onNav }) {
       <DotField className="hero__dots" cols={26} center="left" min={0.05} max={0.42} opacity={0.95} reactive />
       <div className="hero__veil" />
       <div className="wrap hero__inner">
-        <h1>{h.title}</h1>
+        <h1><Split text={h.title} by="char" delay={150} step={22} /></h1>
         <p className="hero__sub">{h.sub}</p>
         <div className="hero__cta">
           <Button variant="brand" size="lg" icon="arrow-right" onClick={() => onNav('work')}>{h.ctaWork}</Button>
@@ -55,7 +55,7 @@ function Services() {
       <div className="wrap">
         <div className="shead reveal">
           <span className="eyebrow">{s.eyebrow}</span>
-          <h2>{s.title}</h2>
+          <h2><Split text={s.title} /></h2>
           <p>{s.desc}</p>
         </div>
         <div className="svc-grid">
@@ -120,7 +120,13 @@ function Lightbox({ items, index, onClose, onNav }) {
 
 function Work() {
   const { t } = useLang();
-  const [cat, setCat] = useS('all');
+  // Na página /projetos/ o filtro vai para a URL (?cat=interior), para compartilhar já filtrado.
+  const validCats = t.work.cats.map(([k]) => k);
+  const [cat, setCatRaw] = useS(() => {
+    const c = PAGE === 'projetos' && getParam('cat');
+    return c && validCats.includes(c) ? c : 'all';
+  });
+  const setCat = (k) => {setCatRaw(k);if (PAGE === 'projetos') setParam('cat', k === 'all' ? '' : k);};
   const [lb, setLb] = useS(-1);
   const shown = FEED.filter((it) => cat === 'all' || it.cat === cat);
   const navLb = (d) => setLb((i) => (i + d + shown.length) % shown.length);
@@ -130,7 +136,7 @@ function Work() {
         <div className="work__head">
           <div className="reveal">
             <span className="eyebrow">{t.work.eyebrow}</span>
-            <h2 style={{ fontFamily: 'var(--font-title)', fontWeight: 500, textTransform: 'uppercase', letterSpacing: '.03em', lineHeight: 1.04, fontSize: 'clamp(30px,3.8vw,52px)', color: 'var(--fg1)', margin: '20px 0 0', maxWidth: '16ch' }}>{t.work.title}</h2>
+            <h2 style={{ fontFamily: 'var(--font-title)', fontWeight: 500, textTransform: 'uppercase', letterSpacing: '.03em', lineHeight: 1.04, fontSize: 'clamp(30px,3.8vw,52px)', color: 'var(--fg1)', margin: '20px 0 0', maxWidth: '16ch' }}><Split text={t.work.title} /></h2>
           </div>
           <div className="filters reveal">
             {t.work.cats.map(([k, label]) =>
@@ -156,7 +162,7 @@ function Process() {
       <div className="wrap">
         <div className="shead reveal">
           <span className="eyebrow">{p.eyebrow}</span>
-          <h2>{p.title}</h2>
+          <h2><Split text={p.title} /></h2>
         </div>
         <div className="steps">
           {p.steps.map((s, i) =>
@@ -189,7 +195,7 @@ function About() {
         </div>
         <div className="about__body reveal">
           <span className="eyebrow">{a.eyebrow}</span>
-          <h2>{a.title}</h2>
+          <h2><Split text={a.title} /></h2>
           <p>{a.p1}</p>
           <p>{a.p2}</p>
           <div className="about__quote">{a.quote}</div>
@@ -203,12 +209,18 @@ function About() {
 function Pano() {
   const { t } = useLang();
   const tr = t.tour;
-  const [scene, setScene] = useS(0);
-  const [loaded, setLoaded] = useS(() => ({ 0: true }));
+  // Na página /tour-360/ o tour escolhido vai para a URL (?tour=canonge).
+  const first = (() => {
+    const p = PAGE === 'tour' && getParam('tour');
+    const i = p ? tr.scenes.findIndex((s) => slug(s) === p) : -1;
+    return i >= 0 ? i : 0;
+  })();
+  const [scene, setScene] = useS(first);
+  const [loaded, setLoaded] = useS(() => ({ [first]: true }));
 
   // lazily mount an iframe the first time its scene is shown, then keep it
   // mounted (display toggle) so switching back doesn't reload the tour.
-  const show = (i) => {setScene(i);setLoaded((l) => l[i] ? l : { ...l, [i]: true });};
+  const show = (i) => {setScene(i);setLoaded((l) => l[i] ? l : { ...l, [i]: true });if (PAGE === 'tour') setParam('tour', i ? slug(tr.scenes[i]) : '');};
 
   return (
     <div>
@@ -242,7 +254,7 @@ function Tour() {
       <div className="wrap">
         <div className="tour__head reveal">
           <span className="eyebrow">{tr.eyebrow}</span>
-          <h2>{tr.title}</h2>
+          <h2><Split text={tr.title} /></h2>
           <p>{tr.desc}</p>
         </div>
         <div className="reveal"><Pano /></div>
@@ -259,7 +271,7 @@ function CTA({ onNav }) {
       <DotField className="cta__dots" cols={22} center="right" opacity={0.5} />
       <div className="cta__veil" />
       <div className="wrap cta__inner">
-        <h2>{t.cta.title}</h2>
+        <h2><Split text={t.cta.title} /></h2>
         <div className="on-dark" style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
           <Button variant="brand" size="lg" icon="arrow-right" onClick={() => onNav('contact')}>{t.cta.quote}</Button>
           <Button variant="ghost" size="lg" href="https://instagram.com/studio_f03">@studio_f03</Button>
@@ -357,7 +369,7 @@ function Contact() {
       <div className="wrap contact__grid">
         <div className="reveal">
           <span className="eyebrow">{c.eyebrow}</span>
-          <h2 className="contact__h">{c.title}</h2>
+          <h2 className="contact__h"><Split text={c.title} /></h2>
           <p className="contact__p">{c.desc}</p>
           <div className="contact__info">
             <a href="mailto:contato@studiof03.com"><Icon name="mail" size={18} color="var(--accent)" />contato@studiof03.com</a>

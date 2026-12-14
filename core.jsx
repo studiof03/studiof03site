@@ -157,31 +157,64 @@ function LangToggle() {
 
 }
 
+/* ---------- páginas ----------
+   Cada página (/, /projetos/, /tour-360/, /servicos/, /studio/, /contato/) é um
+   index.html próprio que define window.F03_PAGE. Os arquivos das subpáginas são
+   gerados por scripts/gerar-paginas.mjs a partir do index.html da raiz. */
+const PAGE = window.F03_PAGE || 'home';
+const PAGE_URL = {
+  top: '/', work: '/projetos/', tour: '/tour-360/', services: '/servicos/',
+  process: '/servicos/#process', about: '/studio/', contact: '/contato/',
+};
+const PAGE_OF = { work: 'projetos', tour: 'tour', services: 'servicos', about: 'studio', contact: 'contato' };
+
+/* Rola até a seção se ela existir nesta página; senão, abre a página dela. */
+function goTo(id) {
+  if (id === 'top' && PAGE === 'home') return window.scrollTo({ top: 0, behavior: 'smooth' });
+  const el = id !== 'top' && document.getElementById(id);
+  if (el) return window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 70, behavior: 'smooth' });
+  window.location.href = PAGE_URL[id] || '/';
+}
+
+/* lê/escreve um parâmetro da URL sem recarregar (para links compartilháveis) */
+function getParam(k) { try { return new URLSearchParams(window.location.search).get(k); } catch (e) { return null; } }
+function setParam(k, v) {
+  try {
+    const u = new URL(window.location.href);
+    if (v) u.searchParams.set(k, v); else u.searchParams.delete(k);
+    window.history.replaceState(null, '', u.pathname + u.search + u.hash);
+  } catch (e) {}
+}
+const slug = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
 /* ---------- nav ---------- */
-function Nav({ solid, onNav }) {
+function NavLink({ id, className, children, onClick }) {
+  const on = PAGE_OF[id] && PAGE_OF[id] === PAGE;
+  return <a className={`${className}${on ? ' ' + className + '--on' : ''}`} href={PAGE_URL[id]} onClick={onClick} aria-current={on ? 'page' : undefined}>{children}</a>;
+}
+
+function Nav({ solid }) {
   const { t } = useLang();
   const n = t.nav;
   const [open, setOpen] = useState(false);
-  const go = (k) => {setOpen(false);onNav(k);};
   useEffect(() => {
     document.body.style.overflow = open ? 'hidden' : '';
     return () => {document.body.style.overflow = '';};
   }, [open]);
   const onLight = solid && !open;
+  const items = [['work', n.work], ['tour', n.tour], ['services', n.services], ['about', n.studio], ['contact', n.contact]];
   return (
     <nav className={`nav${solid ? ' nav--solid' : ''}${open ? ' nav--open' : ''}`}>
       <div className="wrap nav__inner">
-        <img className="nav__logo"
-        src={ASSET + (onLight ? 'logo-symbol-color.png' : 'logo-symbol-white.png')}
-        alt="STUDIO F03" onClick={() => go('top')} />
+        <a href="/" aria-label="STUDIO F03 — início" style={{ lineHeight: 0 }}>
+          <img className="nav__logo"
+          src={ASSET + (onLight ? 'logo-symbol-color.png' : 'logo-symbol-white.png')}
+          alt="STUDIO F03" />
+        </a>
         <div className="nav__links">
-          <button className="nav__link" onClick={() => onNav('work')}>{n.work}</button>
-          <button className="nav__link" onClick={() => onNav('services')}>{n.services}</button>
-          <button className="nav__link" onClick={() => onNav('process')}>{n.process}</button>
-          <button className="nav__link" onClick={() => onNav('about')}>{n.studio}</button>
-          <button className="nav__link" onClick={() => onNav('contact')}>{n.contact}</button>
+          {items.map(([id, label]) => <NavLink key={id} id={id} className="nav__link">{label}</NavLink>)}
           <LangToggle />
-          <Button variant="brand" size="sm" icon="arrow-right" onClick={() => onNav('contact')}>{n.quote}</Button>
+          <Button variant="brand" size="sm" icon="arrow-right" onClick={() => goTo('contact')}>{n.quote}</Button>
         </div>
         <div className="nav__mobileCtrls">
           <LangToggle />
@@ -192,12 +225,8 @@ function Nav({ solid, onNav }) {
       </div>
       <div className="nav__sheet" onClick={() => setOpen(false)}>
         <div className="nav__sheetInner" onClick={(e) => e.stopPropagation()}>
-          <button className="nav__sheetLink" onClick={() => go('work')}>{n.work}</button>
-          <button className="nav__sheetLink" onClick={() => go('services')}>{n.services}</button>
-          <button className="nav__sheetLink" onClick={() => go('process')}>{n.process}</button>
-          <button className="nav__sheetLink" onClick={() => go('about')}>{n.studio}</button>
-          <button className="nav__sheetLink" onClick={() => go('contact')}>{n.contact}</button>
-          <div className="nav__sheetCta on-dark"><Button variant="brand" size="lg" icon="arrow-right" onClick={() => go('contact')}>{n.quote}</Button></div>
+          {items.map(([id, label]) => <NavLink key={id} id={id} className="nav__sheetLink" onClick={() => setOpen(false)}>{label}</NavLink>)}
+          <div className="nav__sheetCta on-dark"><Button variant="brand" size="lg" icon="arrow-right" onClick={() => {setOpen(false);goTo('contact');}}>{n.quote}</Button></div>
         </div>
       </div>
     </nav>);
@@ -205,7 +234,7 @@ function Nav({ solid, onNav }) {
 }
 
 /* ---------- footer ---------- */
-function Footer({ onNav }) {
+function Footer() {
   const { t } = useLang();
   const f = t.footer;
   return (
@@ -218,20 +247,20 @@ function Footer({ onNav }) {
           </div>
           <div className="footer__col">
             <h5>{t.nav.services}</h5>
-            <a onClick={() => onNav('services')}>{t.services.items[0].title}</a>
-            <a onClick={() => onNav('services')}>{t.services.items[1].title}</a>
-            <a onClick={() => onNav('services')}>{t.services.items[2].title}</a>
+            <a href={PAGE_URL.services}>{t.services.items[0].title}</a>
+            <a href={PAGE_URL.services}>{t.services.items[1].title}</a>
+            <a href={PAGE_URL.tour}>{t.services.items[2].title}</a>
           </div>
           <div className="footer__col">
             <h5>{f.studio}</h5>
-            <a onClick={() => onNav('work')}>{t.nav.work}</a>
-            <a onClick={() => onNav('process')}>{t.nav.process}</a>
-            <a onClick={() => onNav('about')}>{t.nav.studio}</a>
+            <a href={PAGE_URL.work}>{t.nav.work}</a>
+            <a href={PAGE_URL.process}>{t.nav.process}</a>
+            <a href={PAGE_URL.about}>{t.nav.studio}</a>
           </div>
           <div className="footer__col">
             <h5>{t.nav.contact}</h5>
             <a href="mailto:contato@studiof03.com">contato@studiof03.com</a>
-            <a href="https://www.studiof03.com" target="_blank" rel="noreferrer">www.studiof03.com</a>
+            <a href={PAGE_URL.contact}>{t.nav.quote}</a>
             <a href="https://instagram.com/studio_f03" target="_blank" rel="noreferrer">@studio_f03</a>
           </div>
         </div>
@@ -241,6 +270,107 @@ function Footer({ onNav }) {
         </div>
       </div>
     </footer>);
+
+}
+
+/* ---------- títulos animados ----------
+   Quebra o texto em palavras (ou letras) que sobem de uma máscara quando o
+   título entra na tela. Leitores de tela recebem o texto inteiro. */
+function Split({ text, by = 'word', delay = 0, step }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.classList.remove('in');
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || !('IntersectionObserver' in window)) {el.classList.add('in');return;}
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) {el.classList.add('in');io.disconnect();}
+    }, { threshold: 0.25 });
+    io.observe(el);
+    const safety = setTimeout(() => el.classList.add('in'), 3500);
+    return () => {io.disconnect();clearTimeout(safety);};
+  }, [text]);
+  const st = step != null ? step : by === 'char' ? 26 : 75;
+  let i = 0;
+  const words = String(text).split(' ');
+  return (
+    <span ref={ref} className={`split split--${by}`}>
+      <span className="sr-only">{text}</span>
+      {words.map((w, wi) =>
+      <React.Fragment key={wi}>
+          <span className="split__w" aria-hidden="true">
+            {by === 'char' ?
+          [...w].map((c, ci) => <span key={ci} className="split__c" style={{ transitionDelay: delay + i++ * st + 'ms' }}>{c}</span>) :
+          <span className="split__c" style={{ transitionDelay: delay + i++ * st + 'ms' }}>{w}</span>}
+          </span>
+          {wi < words.length - 1 ? ' ' : null}
+        </React.Fragment>
+      )}
+    </span>);
+
+}
+
+/* ---------- cursor da marca ----------
+   Ponto central (segue o mouse exatamente) + círculo fino (segue com atraso).
+   Só em computador com mouse; no celular/tablet o sistema continua normal.
+   Some sobre campos de texto e dentro dos tours 360° (iframes). */
+function Cursor() {
+  const { t } = useLang();
+  const dotRef = useRef(null), ringRef = useRef(null);
+  const [enabled] = useState(() => !!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches));
+  useEffect(() => {
+    if (!enabled) return;
+    const root = document.documentElement;
+    const dot = dotRef.current, ring = ringRef.current;
+    root.classList.add('has-cursor');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const k = reduce ? 1 : 0.2;
+    let x = -100, y = -100, rx = -100, ry = -100, raf = 0, state = '';
+    const tick = () => {
+      rx += (x - rx) * k;ry += (y - ry) * k;
+      ring.style.transform = `translate3d(${rx}px,${ry}px,0)`;
+      raf = Math.abs(x - rx) + Math.abs(y - ry) > 0.2 ? requestAnimationFrame(tick) : 0;
+    };
+    const setState = (s) => {if (s !== state) {root.dataset.cursor = s;state = s;}};
+    const onMove = (e) => {
+      x = e.clientX;y = e.clientY;
+      dot.style.transform = `translate3d(${x}px,${y}px,0)`;
+      if (!root.classList.contains('cur-show')) {rx = x;ry = y;root.classList.add('cur-show');}
+      if (!raf) raf = requestAnimationFrame(tick);
+      const el = e.target instanceof Element ? e.target : null;
+      if (!el) return;
+      if (el.closest('input, textarea, select, iframe')) setState('hide');else
+      if (el.closest('.feed__item')) setState('view');else
+      if (el.closest('a, button, [role="button"], label, summary')) setState('link');else
+      setState('');
+      root.classList.toggle('cur-dark', !!el.closest('.hero, .tour, .cta, .footer, .lb, .nav__sheet, .about__media, .nav:not(.nav--solid)'));
+    };
+    const onLeave = () => root.classList.remove('cur-show');
+    const onDown = () => root.classList.add('cur-down');
+    const onUp = () => root.classList.remove('cur-down');
+    window.addEventListener('pointermove', onMove, { passive: true });
+    document.documentElement.addEventListener('mouseleave', onLeave);
+    window.addEventListener('blur', onLeave);
+    window.addEventListener('pointerdown', onDown);
+    window.addEventListener('pointerup', onUp);
+    return () => {
+      cancelAnimationFrame(raf);
+      root.classList.remove('has-cursor', 'cur-show', 'cur-dark', 'cur-down');
+      delete root.dataset.cursor;
+      window.removeEventListener('pointermove', onMove);
+      document.documentElement.removeEventListener('mouseleave', onLeave);
+      window.removeEventListener('blur', onLeave);
+      window.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('pointerup', onUp);
+    };
+  }, [enabled]);
+  if (!enabled) return null;
+  return (
+    <>
+      <div className="cur cur-ring" ref={ringRef} aria-hidden="true"><span className="cur-ring__c"><span className="cur-ring__lbl">{t.work.view}</span></span></div>
+      <div className="cur cur-dot" ref={dotRef} aria-hidden="true"><span className="cur-dot__c" /></div>
+    </>);
 
 }
 
@@ -259,4 +389,4 @@ function useReveal(dep) {
   }, [dep]);
 }
 
-Object.assign(window, { LangCtx, useLang, Icon, DotField, Slot, Button, LangToggle, Nav, Footer, useReveal, ASSET });
+Object.assign(window, { LangCtx, useLang, Icon, DotField, Slot, Button, LangToggle, Nav, Footer, useReveal, ASSET, PAGE, PAGE_URL, goTo, getParam, setParam, slug, Split, Cursor });

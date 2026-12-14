@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Todos os caminhos (css, js, imagens) partem da raiz do site, para as
+     subpáginas (/projetos/, /tour-360/...) funcionarem com os mesmos arquivos. -->
+<base href="/">
 
 <!-- ============ SEO ============ -->
 <title>STUDIO F03 — Archviz e Renderização Arquitetônica para Real Estate</title>
@@ -17,7 +20,7 @@
 <meta property="og:url" content="https://www.studiof03.com/">
 <meta property="og:title" content="STUDIO F03 — Archviz e Renderização Arquitetônica para Real Estate">
 <meta property="og:description" content="Imagens 3D, animações imobiliárias e tours 360° para construtoras e incorporadoras venderem antes da obra começar.">
-<meta property="og:image" content="https://www.studiof03.com/assets/logo-full-color.png">
+<meta property="og:image" content="https://www.studiof03.com/assets/og/home.jpg">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="STUDIO F03">
 
@@ -25,7 +28,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="STUDIO F03 — Archviz para Real Estate">
 <meta name="twitter:description" content="Renderização arquitetônica, imagens 3D, animações imobiliárias e tours 360° para construtoras e incorporadoras.">
-<meta name="twitter:image" content="https://www.studiof03.com/assets/logo-full-color.png">
+<meta name="twitter:image" content="https://www.studiof03.com/assets/og/home.jpg">
 
 <!-- Favicon (ícone da aba) -->
 <link rel="icon" type="image/png" href="assets/logo-symbol-color.png">
@@ -64,6 +67,10 @@
      mostra "Recebido!" mas NÃO envia nada.
      Ex.: apiUrl: "https://api.studiof03.com/api/contact"
      ============================================================ -->
+<script>
+  // Página atual: home | projetos | tour | servicos | studio | contato
+  window.F03_PAGE = "home";
+</script>
 <script>
   window.F03_CONFIG = {
     apiUrl: "https://studiof03-contact.studiof03-site.workers.dev/api/contact",

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<!-- ARQUIVO GERADO por scripts/gerar-paginas.mjs — edite o index.html da raiz e rode o script de novo. -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Todos os caminhos (css, js, imagens) partem da raiz do site, para as
+     subpáginas (/projetos/, /tour-360/...) funcionarem com os mesmos arquivos. -->
+<base href="/">
+
+<!-- ============ SEO ============ -->
+<title>Projetos — STUDIO F03 | Imagens 3D de fachadas, interiores e áreas comuns</title>
+<meta name="description" content="Portfólio do STUDIO F03: imagens 3D de fachadas, interiores decorados, áreas comuns e plantas humanizadas para lançamentos imobiliários.">
+<meta name="keywords" content="archviz, renderização arquitetônica, renderização, imagens 3D, imagens 3d arquitetura, animações 3D, animações imobiliárias, maquete eletrônica, tour 360, real estate, mercado imobiliário, construção civil, construtoras, incorporadoras, studio 3d, visualização arquitetônica, lançamentos imobiliários">
+<meta name="author" content="STUDIO F03">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://www.studiof03.com/projetos/">
+
+<!-- Open Graph (compartilhamento em WhatsApp, redes sociais) -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.studiof03.com/projetos/">
+<meta property="og:title" content="Projetos — STUDIO F03 | Imagens 3D de fachadas, interiores e áreas comuns">
+<meta property="og:description" content="Portfólio do STUDIO F03: imagens 3D de fachadas, interiores decorados, áreas comuns e plantas humanizadas para lançamentos imobiliários.">
+<meta property="og:image" content="https://www.studiof03.com/assets/og/projetos.jpg">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="STUDIO F03">
+
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Projetos — STUDIO F03 | Imagens 3D de fachadas, interiores e áreas comuns">
+<meta name="twitter:description" content="Portfólio do STUDIO F03: imagens 3D de fachadas, interiores decorados, áreas comuns e plantas humanizadas para lançamentos imobiliários.">
+<meta name="twitter:image" content="https://www.studiof03.com/assets/og/projetos.jpg">
+
+<!-- Favicon (ícone da aba) -->
+<link rel="icon" type="image/png" href="assets/logo-symbol-color.png">
+<link rel="apple-touch-icon" href="assets/logo-symbol-color.png">
+
+<!-- Dados estruturados (Schema.org) para o Google -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ProfessionalService",
+  "name": "STUDIO F03",
+  "description": "Studio de archviz e renderização arquitetônica para o mercado imobiliário: imagens 3D, animações imobiliárias e tours 360° para construtoras e incorporadoras.",
+  "url": "https://www.studiof03.com",
+  "image": "https://www.studiof03.com/assets/logo-full-color.png",
+  "email": "contato@studiof03.com",
+  "areaServed": "BR",
+  "knowsAbout": ["Archviz", "Renderização arquitetônica", "Imagens 3D", "Animações imobiliárias", "Tour 360", "Visualização arquitetônica", "Real estate"],
+  "sameAs": [
+    "https://instagram.com/studio_f03",
+    "https://www.linkedin.com/company/studio-f-zero3/"
+  ]
+}
+</script>
+
+<link rel="stylesheet" href="colors_and_type.css">
+<link rel="stylesheet" href="components.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<div id="root"></div>
+
+<!-- ============================================================
+     CONFIGURAÇÃO DO BACK-END
+     Cole aqui a URL do seu endpoint de contato depois do deploy.
+     Enquanto estiver vazio (""), o formulário fica em "modo demo":
+     mostra "Recebido!" mas NÃO envia nada.
+     Ex.: apiUrl: "https://api.studiof03.com/api/contact"
+     ============================================================ -->
+<script>
+  // Página atual: home | projetos | tour | servicos | studio | contato
+  window.F03_PAGE = "projetos";
+</script>
+<script>
+  window.F03_CONFIG = {
+    apiUrl: "https://studiof03-contact.studiof03-site.workers.dev/api/contact",
+    // (opcional) Captcha Turnstile: cole aqui a SITE KEY pública do seu widget
+    // (painel Cloudflare → Turnstile). Deixe "" para não usar captcha.
+    // Também é preciso configurar o TURNSTILE_SECRET no back-end (ver DEPLOY.md).
+    turnstileSiteKey: ""
+  };
+</script>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.js"></script>
+<script src="assets/f03-dots.js"></script>
+<script src="image-slot.js"></script>
+
+<script type="text/babel" src="core.jsx"></script>
+<script type="text/babel" src="content.jsx"></script>
+<script type="text/babel" src="sections.jsx"></script>
+<script type="text/babel" src="app.jsx"></script>
+</body>
+</html>
