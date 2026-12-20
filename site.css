@@ -88,7 +88,7 @@ img{max-width:100%}
 .filters{display:flex;gap:10px;flex-wrap:wrap}
 .filter{font-family:var(--font-sub);font-weight:700;font-size:12px;letter-spacing:.1em;text-transform:uppercase;padding:10px 19px;border-radius:var(--radius-pill);border:1px solid var(--border);background:transparent;color:var(--fg2);cursor:pointer;transition:all var(--dur)}
 .filter:hover{border-color:var(--fg1);color:var(--fg1)}
-.filter--active{background:var(--f03-ink);color:#fff;border-color:transparent}
+.filter--active,.filter--active:hover{background:var(--f03-ink);color:#fff;border-color:transparent}
 
 /* Instagram-style masonry feed (CSS columns; items keep natural aspect ratio) */
 .feed{column-count:3;column-gap:18px}

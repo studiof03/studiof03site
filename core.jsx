@@ -510,8 +510,19 @@ function useReveal(dep) {
       entries.forEach((e) => {if (e.isIntersecting) {e.target.classList.add('in');io.unobserve(e.target);}});
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.06 });
     els.forEach((el) => io.observe(el));
+    // Elementos que entram depois (ex.: imagens que voltam ao trocar a categoria
+    // do portfólio) também precisam ser observados; senão ficam invisíveis.
+    const mo = new MutationObserver((muts) => {
+      muts.forEach((m) => m.addedNodes.forEach((n) => {
+        if (!(n instanceof Element)) return;
+        const found = n.matches('.reveal:not(.in)') ? [n] : [];
+        n.querySelectorAll && found.push(...n.querySelectorAll('.reveal:not(.in)'));
+        found.forEach((el) => io.observe(el));
+      }));
+    });
+    mo.observe(document.getElementById('root') || document.body, { childList: true, subtree: true });
     const safety = setTimeout(() => els.forEach((e) => e.classList.add('in')), 2600);
-    return () => {io.disconnect();clearTimeout(safety);};
+    return () => {io.disconnect();mo.disconnect();clearTimeout(safety);};
   }, [dep]);
 }
 
