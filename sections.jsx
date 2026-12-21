@@ -119,7 +119,7 @@ function Lightbox({ items, index, onClose, onNav }) {
 }
 
 function Work() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   // Na página /projetos/ o filtro vai para a URL (?cat=interior), para compartilhar já filtrado.
   const validCats = t.work.cats.map(([k]) => k);
   const [cat, setCatRaw] = useS(() => {
@@ -129,6 +129,17 @@ function Work() {
   const setCat = (k) => {setCatRaw(k);if (PAGE === 'projetos') setParam('cat', k === 'all' ? '' : k);};
   const [lb, setLb] = useS(-1);
   const shown = FEED.filter((it) => cat === 'all' || it.cat === cat);
+  // No celular, a home mostra só as primeiras imagens (a lista inteira passava de 15 mil px
+  // de rolagem); o botão leva para /projetos/ com a mesma categoria.
+  const [compact, setCompact] = useS(() => PAGE === 'home' && window.matchMedia('(max-width: 560px)').matches);
+  useE(() => {
+    if (PAGE !== 'home') return;
+    const mq = window.matchMedia('(max-width: 560px)');
+    const on = () => setCompact(mq.matches);
+    mq.addEventListener ? mq.addEventListener('change', on) : mq.addListener(on);
+    return () => mq.removeEventListener ? mq.removeEventListener('change', on) : mq.removeListener(on);
+  }, []);
+  const visible = compact ? shown.slice(0, 8) : shown;
   const navLb = (d) => setLb((i) => (i + d + shown.length) % shown.length);
   return (
     <section className="work" id="work">
@@ -145,8 +156,15 @@ function Work() {
           </div>
         </div>
         <div className="feed">
-          {shown.map((it, i) => <FeedItem key={it.src} item={it} idx={i} onOpen={(n) => {setLb(n);track('view_project', { project: shown[n].name, category: shown[n].cat });}} />)}
+          {visible.map((it, i) => <FeedItem key={it.src} item={it} idx={i} onOpen={(n) => {setLb(n);track('view_project', { project: shown[n].name, category: shown[n].cat });}} />)}
         </div>
+        {visible.length < shown.length &&
+        <div className="feed__more">
+            <Button variant="brand" icon="arrow-right" href={PAGE_URL.work + (cat !== 'all' ? '?cat=' + cat : '')}>
+              {lang === 'en' ? 'See all projects' : 'Ver todos os projetos'} ({shown.length})
+            </Button>
+          </div>
+        }
       </div>
       {lb >= 0 && <Lightbox items={shown} index={lb} onClose={() => setLb(-1)} onNav={navLb} />}
     </section>);

@@ -333,3 +333,21 @@ html.cur-down .cur-ring__c{transform:translate(-50%,-50%) scale(.82)}
 .cookies .cookies__ok{background:var(--grad-brand);border-color:transparent}
 @keyframes cookiesIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @media(max-width:560px){.cookies{left:12px;right:12px;bottom:12px;max-width:none}}
+
+/* =====================================================================
+   CELULAR — correções (dez/2026)
+   ===================================================================== */
+/* nada pode alargar a página além da tela (isso empurrava o menu e o aviso de cookies para fora) */
+html,body{overflow-x:clip}
+.feed__more{display:flex;justify-content:center;margin-top:28px}
+@media(max-width:560px){
+  .hero h1{font-size:clamp(22px,8vw,34px)}
+  .svc-grid{grid-template-columns:1fr}
+  .svc{padding:32px 26px}
+  /* aviso de cookies compacto, acima da barra do iPhone */
+  .cookies{padding:14px 16px;bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+  .cookies p{font-size:13px;margin-bottom:10px}
+  .cookies__btns{justify-content:stretch}
+  .cookies button{flex:1;padding:11px 10px}
+}
+@media(max-width:420px){.steps{grid-template-columns:1fr}}
